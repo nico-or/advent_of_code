@@ -5,7 +5,7 @@ def read_input_file(filename):
     with open(filename, "r") as input_file:
         return [i.strip() for i in input_file.readlines()]
 
-def find_most_common(array, n):
+def tally_array(array, dir= 'asc'):
     memory = {}
 
     for value in array:
@@ -13,19 +13,34 @@ def find_most_common(array, n):
             memory[value] = 1
         else:
             memory[value] += 1
-
-    memory_tuples = memory.items() # list[(key, value)...]
-    sorted_tuples = sorted(memory_tuples,key= lambda x: x[1]) # sort by value ascending
     
-    return sorted_tuples[-n:] # return last n values
+    return memory
+
+def sort_memory(dict, dir):
+    if dir not in ['asc', 'desc']:
+        raise ValueError("sort order must be either 'asc' or 'desc'")
+
+    if dir == 'asc':
+        return sorted(dict.items(), key= lambda x: x[1])
+    else:
+        return sorted(dict.items(), key= lambda x: -1*x[1])
 
 if __name__ == '__main__':
+
+    N = 3 # number of positions
+
     filename = sys.argv[1]
     print(f"filename: {filename}")
     
     input_str = read_input_file(filename)
     input_int = [int(i) for i in input_str]
-    most_common_tuples = find_most_common(input_int, 3)
-    most_common_values = [x[0] for x in most_common_tuples]
+    input_tally = tally_array(input_int)
+
+    sorted_tuples = sort_memory(input_tally, dir='asc')
+
+    most_common_values  = [x[0] for x in sorted_tuples[-N:]]
+    least_common_values = [x[0] for x in sorted_tuples[:N]]
     
-    print(reduce(lambda x, y : x * y, most_common_values))
+    print(f"part 1: {reduce(lambda x, y : x * y, most_common_values)}")
+    print(f"part 2: {reduce(lambda x, y : x * y, least_common_values)}")
+    
