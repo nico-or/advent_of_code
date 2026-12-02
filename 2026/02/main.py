@@ -2,7 +2,7 @@ import sys
 
 VALUES = {"r": 0, "o": 1, "y": 2, "g": 3, "b": 4, "v": 5}
 VALUE_COUNT = len(VALUES)
-INITIAL_POS = 0
+INITIAL_POS = 'r'
 
 filename = sys.argv[1]
 
@@ -13,20 +13,26 @@ with open(filename) as file:
 
 instructions = [char for char in input_str]
 
-distance = 0
-pos = INITIAL_POS
+def calculate_distance(start_position, end_position):
+    start_value = VALUES[start_position]
+    end_value = VALUES[end_position]
 
-for char in instructions:
-    value = VALUES[char]
-
-    if value > pos:
-        distance += value - pos
-        pos = value
+    if end_value > start_value:
+        return end_value - start_value
     else:
-        distance += VALUE_COUNT - (pos - value)
-        pos = value
+        return VALUE_COUNT - (start_value - end_value)
+
+def program_distance(instructions):
+    total_distance = 0
+    current_position = INITIAL_POS
+
+    for next_position in instructions:
+        total_distance += calculate_distance(current_position, next_position)
+        current_position = next_position
+
+    return total_distance
 
 print(f""" Part 1
 --------
 instructions: {input_str}
-distance: {distance}""")
+distance: {program_distance(instructions)}""")
