@@ -1,1 +1,5 @@
+#General AOC
 input.*
+
+# Python
+__pycache__/
