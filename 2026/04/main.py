@@ -43,7 +43,8 @@ def part_1(filename):
     return sum([ validate_barcode(barcode) for barcode in read_input_file(filename)])
 
 def part_2(filename):
-    pass
+    barcode_array = read_input_file(filename)
+    return validate_barcode(''.join(barcode_array))
 
 class Test():
     def test_tally_barcode(self):
@@ -77,6 +78,10 @@ class Test():
     def test_sample(self):
         filename = pathlib.Path(__file__).parent.joinpath('sample.txt')
         assert 16 == part_1(filename)
+
+    def test_sample(self):
+            filename = pathlib.Path(__file__).parent.joinpath('sample_2.txt')
+            assert 16 == part_2(filename)
 
 if __name__ == "__main__":
     filename = sys.argv[1]
