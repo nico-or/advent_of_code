@@ -12,16 +12,6 @@ def parse_input_text(input_text) -> list[str]:
     BUTTON_REGEX = r"\[(.+?)\]"
     return re.findall(BUTTON_REGEX, input_text)
 
-def generate_permutations(instructions: list[str]) -> list[list[str]]:
-    output = []
-
-    for i1 in instructions:
-        for i2 in instructions:
-            for i3 in instructions:
-                output.append([i1, i2, i3])
-    
-    return output
-
 def press_button(value: int, button: str) -> int:
     if re.match(r"^\d$", button):
         return value * 10 + int(button)
@@ -51,14 +41,26 @@ def execute_sequence(sequence: list[str]) -> list[int]:
 def part_1(filename):
     input_text = read_input_file(filename)
     instructions = parse_input_text(input_text)
-    sequences = generate_permutations(instructions)
-    seq_numbers = [execute_sequence(seq) for seq in sequences]
-    all_numbers = [e for seq in seq_numbers for e in seq ]
-    unique_numbers = set(all_numbers)
 
-    print(unique_numbers)
+    MAX_DEPTH = 3
 
-    return sum(unique_numbers)
+    visited = set()
+    queue = [0]
+
+    for _ in range(MAX_DEPTH):
+        new_queue = []
+        for value in queue:
+            visited.add(value)
+            for instruction in instructions:
+                new_value = safe_press_button(value, instruction, MAX_LEN)
+
+                if not new_value in visited:
+                    visited.add(new_value)
+                    new_queue.append(new_value)
+        
+        queue = new_queue
+
+    return sum(visited)
 
 def part_2(filename):
     pass
@@ -72,21 +74,6 @@ def sample_input():
 def test_parse_input(sample_input):
     expected = ['9', '*9', '/2', '1->9', 'oct', 'bksp']
     assert expected == parse_input_text(sample_input)
-
-def test_generate_permutations():
-    input = ['9', '*9']
-    expected = [
-        [ '9',  '9',  '9'],
-        [ '9',  '9', '*9'],
-        [ '9', '*9',  '9'],
-        ['*9',  '9',  '9'],
-        [ '9', '*9', '*9'],
-        ['*9',  '9', '*9'],
-        ['*9', '*9',  '9'],
-        ['*9', '*9', '*9'],
-    ]
-
-    assert expected.sort() == generate_permutations(input).sort()
 
 @pytest.mark.parametrize(
         "value, button, expected",
