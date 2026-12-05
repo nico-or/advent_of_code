@@ -28,6 +28,11 @@ def press_button(value: int, button: str) -> int:
     else:
         raise ValueError
 
+def safe_press_button(value, button, max_len):
+    new_value = press_button(value, button)
+
+    return new_value if len(str(new_value)) <= max_len else value
+
 def execute_sequence(sequence: list[str]) -> list[int]:
     current_value = 0
     output = [current_value]
@@ -52,7 +57,7 @@ def part_1(filename):
         for value in queue:
             visited.add(value)
             for instruction in instructions:
-                new_value = safe_press_button(value, instruction, MAX_LEN)
+                new_value = press_button(value, instruction)
 
                 if not new_value in visited:
                     visited.add(new_value)
@@ -63,7 +68,28 @@ def part_1(filename):
     return sum(visited)
 
 def part_2(filename):
-    pass
+    input_text = read_input_file(filename)
+    instructions = parse_input_text(input_text)
+
+    MAX_LEN = 4
+
+    visited = set()
+    queue = [0]
+
+    while len(queue) > 0:
+        new_queue = []
+        for value in queue:
+            visited.add(value)
+            for instruction in instructions:
+                new_value = safe_press_button(value, instruction, MAX_LEN)
+
+                if not new_value in visited:
+                    visited.add(new_value)
+                    new_queue.append(new_value)
+        
+        queue = new_queue
+
+    return sum(visited)
 
 # Test
 
@@ -98,14 +124,21 @@ def test_press_button(value, button, expected):
 def test_execute_sequence(sequence, expected):
     assert expected == execute_sequence(sequence)
 
+def test_safe_press():
+    max_len = 4
+    value = 8192
+    button = '*2'
+    output = safe_press_button(value, button, max_len)
+    expected = value
+    assert expected == output
+
 def test_part_1():
     filename = pathlib.Path(__file__).parent.joinpath('sample.txt')
     assert 4268 == part_1(filename)
 
-@pytest.mark.skip()
 def test_part_2():
     filename = pathlib.Path(__file__).parent.joinpath('sample.txt')
-    assert None == part_2(filename)
+    assert 35332647 == part_2(filename)
 
 # Execution
 if __name__ == "__main__":
