@@ -83,9 +83,9 @@ def parse_input_line(line_idx:int, input_line:str, mx, my, bx ,by, registry:list
     
     pass
 
-def part_1(filename):
+def solve(target, filename):
     input_text = read_input_file(filename)
-
+    
     node_registry = sorted(list(parse_input_nodes(input_text)))
     n_nodes = len(node_registry)
 
@@ -98,24 +98,21 @@ def part_1(filename):
     for line_idx, input_line in enumerate(input_text.splitlines()):
         parse_input_line(line_idx, input_line,mx,my,bx,by,node_registry)
 
-    print(node_registry)
-    print(mx)
-    print(bx)
-
     # matrix is non-singular, so aprox solution must be used
     # np.linalg.lstsq = Return the least-squares solution to a linear matrix equation
-    xn = np.linalg.lstsq(mx,bx)[0]
-    yn = np.linalg.lstsq(my,by)[0]
+    node_xs = np.linalg.lstsq(mx,bx)[0]
+    node_ys = np.linalg.lstsq(my,by)[0]
+    points = list(zip(node_xs, node_ys))
 
-    shovel_idx = node_registry.index('SHOVEL')
+    target_idx = node_registry.index(target)
 
-    return (
-        round(xn[shovel_idx],0),
-        round(yn[shovel_idx],0),
-    )
+    return ','.join([ str(int(round(e))) for e in points[target_idx]])
+
+def part_1(filename):
+    return solve('SHOVEL', filename)
 
 def part_2(filename):
-    pass
+    return solve('X', filename)
 
 # Test
 @pytest.fixture()
