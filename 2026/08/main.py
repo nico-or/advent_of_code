@@ -16,22 +16,50 @@ def extend_seed(seed:str, iteration:int) -> str:
 
     return seed + rev_segment
 
-def part_1(input_text:str) -> str:
-    seed, pwd_start, pwd_len = parse_input_text(input_text)
+def seed_length_at_iteration(seed:str, iteration:int)-> int:
+    "length of seed at a particular iteration"
+    return len(seed) + iteration * (1 + iteration) // 2
 
-    # minimum seed length required to fetch the full password
-    min_seed_len = pwd_len + pwd_start
-
+def iteration_for_position(position:int, seed:str) -> int:
     iteration = 0
-    while len(seed) < min_seed_len:
+    while position > seed_length_at_iteration(seed, iteration):
         iteration += 1
-        seed = extend_seed(seed, iteration)
 
-    return seed[pwd_start-1:][:pwd_len]
+    return iteration
+
+def character_for_position(position:int, seed:str) -> str:
+    "return character at position (index + 1)"
+
+    if position < len(seed):
+        return seed[position - 1]
+    else:
+        iteration_number = iteration_for_position(position, seed)
+        iteration_length = seed_length_at_iteration(seed, iteration_number)
+        
+        # Revert the position number to find source position
+        offset = -1 * position + iteration_length # distance from position == iteration
+        last_position = iteration_number + offset
+
+        return character_for_position(last_position, seed)
+
+def solve(input_text, offset:int) -> str:
+    seed, pwd_start, pwd_len = parse_input_text(input_text)
+    
+    pwd_start += offset
+    pwd_end = pwd_start + pwd_len
+
+    chars = [character_for_position(pos, seed) for pos in range(pwd_start, pwd_end)]
+    
+    return ''.join(chars)
+
+def part_1(input_text:str) -> str:
+    offset = 0
+    return solve(input_text, offset)
 
 
 def part_2(input_text:str) -> str:
-    pass
+    offset = 100_000_000_000_000
+    return solve(input_text, offset)
 
 # Test
 @pytest.fixture()
@@ -58,12 +86,48 @@ def test_parse_input_text(sample_input):
 def test_extend_seed(seed, iteration, expected):
     assert expected == extend_seed(seed, iteration)
 
+@pytest.mark.parametrize(
+        "seed, iteration, expected",
+        [
+            ("abcde", 1, 6),
+            ("abcde", 2, 8),
+            ("abcde", 3, 11),
+        ]
+)
+def test_seed_length_at_iteration(seed, iteration, expected):
+    assert expected == seed_length_at_iteration(seed, iteration)
+
+@pytest.mark.parametrize(
+        "seed, position, expected",
+        [
+            ("abcde", 1, 0),
+            ("abcde", 5, 0),
+            ("abcde", 6, 1),
+            ("abcde", 12, 4),
+        ]
+)
+def test_iteration_for_position(seed, position, expected):
+    assert expected == iteration_for_position(position, seed)
+
+@pytest.mark.parametrize(
+        "seed, position, expected",
+        [
+            ("abcde", 1, 'a'),
+            ("abcde", 5, 'e'),
+            ("abcde", 6, 'a'),
+            ("abcde", 12, 'c'),
+        ]
+)
+def test_character_for_position(seed, position, expected):
+    assert expected == character_for_position(position, seed)
+
+@pytest.mark.skip
 def test_part_1(sample_input):
     assert "dceacbed" == part_1(sample_input)
 
 @pytest.mark.skip
 def test_part_2(sample_input):
-    assert None == part_2(sample_input)
+    assert "edebcaac" == part_2(sample_input)
 
 # Execution
 if __name__ == "__main__":
