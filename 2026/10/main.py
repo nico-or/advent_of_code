@@ -10,27 +10,30 @@ def parse_input_text(input_text:str) -> tuple[str, int, int]:
 def parse_maze(maze_input:str):
     return parse_grid(maze_input)
 
-def parse_grid(input_text:str) -> dict[complex, str]:
+def parse_grid(input_text:str) -> dict[list[int, int], str]:
     output = {}
 
     for row_index, row in enumerate(input_text.splitlines()):
         for col_index, char in enumerate(row):
-            key = complex(row_index, col_index)
+            key = (row_index, col_index)
             output[key] = char
 
     return output
 
 ORTHOGONAL_OFFSETS = [
-    complex(+1,+0),
-    complex(-1,+0),
-    complex(+0,+1),
-    complex(+0,-1),
+    (+1, +0),
+    (-1, +0),
+    (+0, +1),
+    (+0, -1),
 ]
+def neighbors(position: tuple[int, int], offsets=ORTHOGONAL_OFFSETS) -> list[tuple[int, int]]:
+    output = set()
+    x, y = position
+    for dx, dy in offsets:
+        output.add((x + dx, y + dy))
+    return output
 
-def neighbors(position: complex, offsets=ORTHOGONAL_OFFSETS) -> list[complex]:
-    return set([position + offset for offset in offsets])
-
-def char_positions(maze, char) -> list[complex]:
+def char_positions(maze, char) -> list[tuple[int, int]]:
     output = set()
 
     for position, value in maze.items():
@@ -39,16 +42,16 @@ def char_positions(maze, char) -> list[complex]:
     
     return output
 
-def robot_positions(maze) -> list[complex]:
+def robot_positions(maze) -> list[tuple[int, int]]:
     return char_positions(maze, '@')
 
-def shelter_positions(maze) -> list[complex]:
+def shelter_positions(maze) -> list[tuple[int, int]]:
     return char_positions(maze, 'S')
 
-def path_positions(maze) -> list[complex]:
+def path_positions(maze) -> list[tuple[int, int]]:
     return char_positions(maze, '.')
 
-def crystal_positions(maze) -> list[complex]:
+def crystal_positions(maze) -> list[tuple[int, int]]:
     return char_positions(maze, '#')
 
 def instruction_count(start, maze):
@@ -93,18 +96,18 @@ def small_maze_input():
 
 
 def test_neighbors():
-    position = complex(1,-2)
-    expected = set([complex(2,-2), complex(0, -2), complex(1, -1), complex(1,-3)])
+    position = (1,-2)
+    expected = set([(2,-2), (0, -2), (1, -1), (1,-3)])
     assert expected == neighbors(position)
 
 def test_robot_positions(small_maze_input):
     small_maze = parse_maze(small_maze_input)
-    expected = set([complex(1,1), complex(1,7), complex(1,13)])
+    expected = set([(1,1), (1,7), (1,13)])
     assert expected == robot_positions(small_maze)
 
 def test_shelter_positions(small_maze_input):
     small_maze = parse_maze(small_maze_input)
-    expected = set([complex(5,5), complex(5,11), complex(5,17)])
+    expected = set([(5,5), (5,11), (5,17)])
     assert expected == shelter_positions(small_maze)
 
 def test_maze_cost(small_maze_input):
